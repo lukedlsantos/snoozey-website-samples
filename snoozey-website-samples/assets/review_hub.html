@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Review hub</title>
+<style>
+@font-face { font-family: "Inter Tight"; font-weight: 400; font-display: swap; src: url(fonts/inter-tight-latin-400-v5.3.0.woff2) format("woff2"); }
+@font-face { font-family: "Inter Tight"; font-weight: 500; font-display: swap; src: url(fonts/inter-tight-latin-500-v5.3.0.woff2) format("woff2"); }
+@font-face { font-family: "Inter Tight"; font-weight: 600; font-display: swap; src: url(fonts/inter-tight-latin-600-v5.3.0.woff2) format("woff2"); }
+@font-face { font-family: "Inter Tight"; font-weight: 800; font-display: swap; src: url(fonts/inter-tight-latin-800-v5.3.0.woff2) format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-weight: 400; font-display: swap; src: url(fonts/geist-mono-latin-400-v5.3.0.woff2) format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-weight: 500; font-display: swap; src: url(fonts/geist-mono-latin-500-v5.3.0.woff2) format("woff2"); }
+:root {
+  --paper: #f5f2f6; --paper-2: #ece7f0; --paper-3: #e1dbe8;
+  --ink: #1b1830; --ink-2: #110f1f; --ink-3: #221e3a;
+  --mist: #938ea6; --mist-2: #615c75;
+  --accent: #7d6bea; --accent-strong: #5a48d4; --accent-soft: #bcaef7; --accent-wash: #eeeafd;
+  --highlight: #ffd27d; --alert: #f76b8a; --alert-wash: #fde8ee; --alert-text: #b23a5a;
+  --sky: linear-gradient(100deg, #ab9ef3, #f0a8cf 55%, #ffbf86);
+  --sans: 'Inter Tight', system-ui, sans-serif; --mono: 'Geist Mono', ui-monospace, monospace;
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 400 16px/1.5 var(--sans); font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { font-weight: 600; letter-spacing: -.02em; line-height: 1.15; margin: 0; }
+p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--accent-strong); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.wordmark { font-weight: 600; letter-spacing: -.055em; font-size: 1.35rem; }
+.wordmark .z { display: inline-block; margin: 0 .02em; color: #ffd27d; text-shadow: 0 .06em 0 #1b1830; transform: rotate(-6deg); }
+
+/* top bar */
+.bar { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: 1px solid var(--paper-3); }
+.bar::before { content: ""; display: block; height: 5px; background: var(--sky); }
+.bar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 10px 24px; }
+.project { display: flex; align-items: baseline; gap: 12px; flex: 1 1 260px; min-width: 0; }
+.project h1 { font-size: 1.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.switch { display: inline-flex; padding: 3px; background: var(--paper-2); border-radius: 999px; }
+.switch button { border: 0; background: none; padding: 6px 14px; border-radius: 999px; cursor: pointer; font-weight: 500; color: var(--mist-2); }
+.switch button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.who { width: 200px; padding: 7px 12px; border: 1px solid var(--paper-3); border-radius: 999px; background: #fff; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 16px; border-radius: 999px;
+  border: 1px solid var(--ink); background: transparent; color: var(--ink); text-decoration: none; font-weight: 500; cursor: pointer; }
+.btn:hover { background: var(--paper-2); }
+.btn.solid { background: var(--ink); color: var(--paper); }
+.btn.solid:hover { background: var(--ink-3); }
+.btn.small { padding: 4px 12px; font-size: .875rem; }
+.btn[aria-pressed="true"] { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+.btn:disabled { opacity: .5; cursor: default; }
+
+main { padding: 28px 24px 64px; max-width: 1760px; margin: 0 auto; }
+section + section { margin-top: 48px; }
+.section-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 16px; }
+.section-head h2 { font-size: 1.4rem; }
+.hint { color: var(--mist-2); font-size: .9375rem; }
+.banner { background: var(--alert-wash); color: var(--alert-text); border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; }
+
+/* the current site */
+.current { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.shot { background: var(--paper-2); border-radius: var(--radius); border: 1px solid var(--paper-3); overflow: hidden; }
+.shot-scroll { max-height: 520px; overflow-y: auto; }
+.shot img { display: block; width: 100%; height: auto; }
+.shot figcaption { padding: 8px 12px; font-size: .875rem; color: var(--mist-2); border-top: 1px solid var(--paper-3); background: var(--paper); }
+.shot.missing { padding: 24px; color: var(--mist-2); }
+code { font-family: var(--mono); font-size: .875em; background: var(--paper-2); padding: 1px 6px; border-radius: 6px; }
+
+/* the designs */
+.board { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: 24px; align-items: start; }
+body[data-device="phone"] .board { grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
+.card { background: #fff; border: 1px solid var(--paper-3); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+.card.chosen { border-color: var(--accent-strong); box-shadow: 0 0 0 3px var(--accent-soft); }
+.card-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px 6px; }
+.num { font-family: var(--mono); font-size: .8125rem; color: var(--mist-2); }
+.card-head h3 { font-size: 1.15rem; flex: 1; min-width: 0; }
+.badge { font-size: .75rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--paper-2); color: var(--mist-2); white-space: nowrap; }
+.badge.chosen { background: var(--accent-strong); color: #fff; }
+.badge.building { background: var(--highlight); color: var(--ink); }
+.facts { padding: 0 16px 12px; display: grid; gap: 8px; }
+.premise { color: var(--ink-3); }
+.moment { font-size: .9375rem; }
+.label { display: block; font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--mist-2); }
+.swatches { display: flex; gap: 6px; }
+.swatches i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .15); }
+.more { font-size: .875rem; color: var(--mist-2); }
+.more summary { cursor: pointer; }
+.more p { margin-top: 4px; }
+
+.stage { position: relative; overflow: hidden; background: var(--paper-3); margin: 0 auto; width: 100%; }
+.stage iframe { position: absolute; left: 0; top: 0; border: 0; background: #fff; transform-origin: 0 0; }
+.stage .waiting { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; color: var(--mist-2); }
+body[data-device="phone"] .stage { border-radius: 22px; width: auto; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px; }
+
+.tools { border-top: 1px solid var(--paper-3); padding: 14px 16px 18px; display: grid; gap: 14px; background: var(--paper); }
+.tools h4 { font-size: .9375rem; }
+textarea, .field { width: 100%; padding: 8px 12px; border: 1px solid var(--paper-3); border-radius: 10px; background: #fff; }
+textarea { resize: vertical; min-height: 64px; }
+.saved { font-size: .8125rem; color: var(--mist-2); min-height: 1.2em; }
+.list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.list li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; background: #fff; border: 1px solid var(--paper-3); border-radius: 10px; }
+.list li .text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.list li small { display: block; color: var(--mist-2); }
+.list li.closed .text { text-decoration: line-through; color: var(--mist-2); }
+.inline-form { display: flex; gap: 8px; }
+.inline-form .field { flex: 1; min-width: 0; }
+.tag { font-size: .75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--accent-wash); color: var(--accent-strong); }
+.tag.dropped { background: var(--paper-2); color: var(--mist-2); }
+
+.wish-form { display: grid; gap: 10px; max-width: 720px; }
+.wish-form .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.wish-form select { padding: 8px 12px; border: 1px solid var(--paper-3); border-radius: 10px; background: #fff; }
+
+footer { padding: 24px; text-align: center; color: var(--mist-2); font-size: .875rem; }
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: var(--paper);
+  padding: 10px 18px; border-radius: 999px; max-width: 90vw; z-index: 30; }
+.toast.bad { background: var(--alert-text); }
+
+/* present mode: one design at a time, no tools, no current site */
+.tabs { display: none; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 16px; }
+body[data-mode="present"] .tabs { display: flex; }
+body[data-mode="present"] .review-only, body[data-mode="present"] .tools, body[data-mode="present"] .more,
+body[data-mode="present"] .badge, body[data-mode="present"] .pick, body[data-mode="present"] .num, body[data-mode="present"] .who,
+body[data-mode="present"] #refresh { display: none !important; }
+body[data-mode="present"] .board { display: block; }
+body[data-mode="present"] .card { display: none; border: 0; background: transparent; overflow: visible; max-width: 1500px; margin: 0 auto; }
+body[data-mode="present"] .card.active:not(.pending) { display: flex; }
+body[data-mode="present"] .card.chosen { box-shadow: none; }
+body[data-mode="present"] .card-head { justify-content: center; padding-top: 0; }
+body[data-mode="present"] .card-head h3 { flex: 0 1 auto; font-size: 1.6rem; }
+body[data-mode="present"] .facts { text-align: center; justify-items: center; max-width: 820px; margin: 0 auto; }
+body[data-mode="present"] .stage { box-shadow: 0 10px 40px rgba(17, 15, 31, .2); border-radius: 12px; }
+body[data-mode="present"][data-device="phone"] .stage { border-radius: 28px; }
+body[data-mode="present"] .actions { justify-content: center; }
+
+@media (max-width: 900px) {
+  .current { grid-template-columns: 1fr; }
+  .bar-row, main { padding-left: 16px; padding-right: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body data-mode="review" data-device="desktop">
+<header class="bar">
+  <div class="bar-row">
+    <div class="project"><span class="wordmark">snoo<span class="z">z</span>ey</span><h1 id="project-name">Review hub</h1></div>
+    <div class="controls">
+      <div class="switch" role="group" aria-label="Mode">
+        <button type="button" data-mode-button="review" aria-pressed="true">Review</button>
+        <button type="button" data-mode-button="present" aria-pressed="false">Present</button>
+      </div>
+      <div class="switch" role="group" aria-label="Screen size">
+        <button type="button" data-device-button="desktop" aria-pressed="true">Desktop</button>
+        <button type="button" data-device-button="phone" aria-pressed="false">Phone</button>
+      </div>
+      <input class="who" id="author" type="text" placeholder="Your name (optional)" aria-label="Your name" maxlength="80" autocomplete="off">
+      <button type="button" class="btn small" id="refresh">Refresh</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="banner" id="problem" hidden></div>
+
+  <section id="current-section" class="review-only" aria-labelledby="current-title">
+    <div class="section-head"><h2 id="current-title">Current site</h2><p class="hint" id="current-hint"></p></div>
+    <div class="current" id="current"></div>
+  </section>
+
+  <section aria-labelledby="designs-title">
+    <div class="section-head review-only"><h2 id="designs-title">Designs</h2>
+      <p class="hint">Pick one, leave a note, or ask for a tweak. Each preview keeps the real screen size, shrunk to fit.</p></div>
+    <nav class="tabs" id="tabs" aria-label="Designs"></nav>
+    <div class="board" id="board"></div>
+  </section>
+
+  <section id="wish-section" class="review-only" aria-labelledby="wish-title">
+    <div class="section-head"><h2 id="wish-title">Add a design</h2>
+      <p class="hint">Describe another design you would like to see. You can start from one of the above.</p></div>
+    <form class="wish-form" id="wish-form">
+      <textarea id="wish-text" rows="3" placeholder="For example: like the first one, but darker and with real 3D" aria-label="The design you would like"></textarea>
+      <div class="row">
+        <label for="wish-basis" class="hint">Start from</label>
+        <select id="wish-basis"><option value="">Nothing, a fresh idea</option></select>
+        <button type="submit" class="btn solid">Ask for it</button>
+      </div>
+    </form>
+    <ul class="list" id="wishes"></ul>
+  </section>
+</main>
+<footer class="review-only">snoozey · snoozeyai.com &middot; runs on this computer only, nothing is published</footer>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+  var VIEW = { desktop: [1440, 900], phone: [390, 844] };
+  var model = null;            // the last overview from the server
+  var cards = {};              // slug -> { root, parts... }, built once so previews never reload by accident
+  var ui = { mode: "review", device: "desktop", active: "" };
+  var $ = function (id) { return document.getElementById(id); };
+
+  function make(tag, props) {
+    var node = document.createElement(tag);
+    Object.keys(props || {}).forEach(function (key) {
+      if (key === "text") node.textContent = props[key];
+      else if (key === "class") node.className = props[key];
+      else if (key.slice(0, 2) === "on") node.addEventListener(key.slice(2), props[key]);
+      else node.setAttribute(key, props[key]);
+    });
+    for (var i = 2; i < arguments.length; i++) {
+      var kid = arguments[i];
+      if (kid != null) node.appendChild(typeof kid === "string" ? document.createTextNode(kid) : kid);
+    }
+    return node;
+  }
+  function keep(key, value) {
+    try { if (value === undefined) return localStorage.getItem("reviewhub." + key); localStorage.setItem("reviewhub." + key, value); }
+    catch (e) { return null; }
+  }
+  var toastTimer;
+  function say(message, bad) {
+    var t = $("toast");
+    t.textContent = message; t.className = "toast" + (bad ? " bad" : ""); t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, bad ? 5000 : 1800);
+  }
+
+  // ---- talking to the server
+  function send(path, body) {
+    return fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.problem || "That did not work."); return j; }); })
+      .then(function (fresh) { model = fresh; paint(); return fresh; })
+      .catch(function (err) { say(err.message, true); throw err; });
+  }
+  function load() {
+    return fetch("/api/overview", { cache: "no-store" }).then(function (r) { return r.json(); })
+      .then(function (fresh) { if (!fresh.designs) throw new Error(fresh.problem || "No data"); model = fresh; paint(); })
+      .catch(function (err) { var p = $("problem"); p.textContent = "The hub cannot reach its server: " + err.message; p.hidden = false; });
+  }
+  function who() { return $("author").value.trim(); }
+
+  // ---- fitting a preview into its stage at the real screen size
+  function fit(entry) {
+    var size = VIEW[ui.device], stage = entry.stage, present = ui.mode === "present";
+    stage.style.width = "";
+    var room = entry.root.clientWidth || stage.parentNode.clientWidth;
+    var scale = Math.min(1, room / size[0]);
+    if (present) {
+      var free = window.innerHeight - (stage.getBoundingClientRect().top + window.scrollY) - 90;
+      scale = Math.min(scale, Math.max(0.25, free / size[1]));
+      stage.style.width = Math.round(size[0] * scale) + "px";
+    } else if (ui.device === "phone") {
+      stage.style.width = Math.round(size[0] * scale) + "px";
+    }
+    stage.style.height = Math.round(size[1] * scale) + "px";
+    if (entry.frame) {
+      entry.frame.style.width = size[0] + "px"; entry.frame.style.height = size[1] + "px";
+      entry.frame.style.transform = "scale(" + scale + ")";
+    }
+  }
+  function fitAll() { Object.keys(cards).forEach(function (slug) { fit(cards[slug]); }); }
+
+  // ---- one design card
+  function buildCard(d) {
+    var entry = { slug: d.slug, saveTimer: 0 };
+    entry.badge = make("span", { class: "badge" });
+    entry.name = make("h3");
+    entry.premise = make("p", { class: "premise" });
+    entry.moment = make("p", { class: "moment" });
+    entry.swatches = make("div", { class: "swatches", "aria-label": "Colours" });
+    entry.more = make("details", { class: "more" });
+    entry.stage = make("div", { class: "stage" });
+    entry.open = make("a", { class: "btn", target: "_blank", rel: "noopener", href: "/concepts/" + d.slug + "/", text: "Open full page" });
+    entry.pick = make("button", { type: "button", class: "btn solid pick", onclick: function () {
+      send("/api/choice", { design: model.ledger.choice === d.slug ? null : d.slug }); } });
+    entry.note = make("textarea", { rows: "3", placeholder: "Notes on this design", "aria-label": "Notes on " + d.slug,
+      oninput: function () { entry.state.textContent = "Typing..."; clearTimeout(entry.saveTimer);
+        entry.saveTimer = setTimeout(function () { saveNote(entry); }, 700); },
+      onblur: function () { clearTimeout(entry.saveTimer); saveNote(entry); } });
+    entry.state = make("p", { class: "saved" });
+    entry.tweaks = make("ul", { class: "list" });
+    entry.tweakText = make("input", { type: "text", class: "field", placeholder: "Something to tweak here", "aria-label": "A tweak to ask for", maxlength: "1000" });
+    var form = make("form", { class: "inline-form", onsubmit: function (ev) {
+      ev.preventDefault();
+      var text = entry.tweakText.value.trim();
+      if (!text) return;
+      send("/api/tweak", { design: d.slug, text: text, author: who() }).then(function () { entry.tweakText.value = ""; }, function () {});
+    } }, entry.tweakText, make("button", { type: "submit", class: "btn small solid", text: "Add" }));
+    entry.root = make("article", { class: "card", "data-slug": d.slug },
+      make("div", { class: "card-head" }, make("span", { class: "num" }), entry.name, entry.badge),
+      make("div", { class: "facts" }, entry.premise, entry.moment, entry.swatches, entry.more),
+      entry.stage,
+      make("div", { class: "actions" }, entry.open, entry.pick),
+      make("div", { class: "tools" },
+        make("div", {}, make("h4", { text: "Your notes" }), entry.note, entry.state),
+        make("div", {}, make("h4", { text: "Tweaks" }), entry.tweaks, form)));
+    entry.num = entry.root.querySelector(".num");
+    return entry;
+  }
+  function saveNote(entry) {
+    var text = entry.note.value;
+    if (model.ledger.remarks[entry.slug] === text.trim() || (!text.trim() && !model.ledger.remarks[entry.slug])) { entry.state.textContent = ""; return; }
+    entry.state.textContent = "Saving...";
+    send("/api/remark", { design: entry.slug, text: text }).then(function () { entry.state.textContent = "Saved"; },
+      function () { entry.state.textContent = "Not saved"; });
+  }
+  function paintCard(entry, d, index) {
+    var chosen = model.ledger.choice === d.slug;
+    entry.root.classList.toggle("chosen", chosen);
+    entry.root.classList.toggle("pending", !d.ready);
+    entry.root.classList.toggle("active", d.slug === ui.active);
+    entry.root.style.order = index;
+    entry.num.textContent = d.number != null ? String(d.number).padStart(2, "0") : "";
+    entry.name.textContent = d.name;
+    entry.premise.textContent = d.premise;
+    entry.premise.hidden = !d.premise;
+    entry.moment.textContent = "";
+    if (d.moment) { entry.moment.appendChild(make("span", { class: "label", text: "Signature moment" })); entry.moment.appendChild(document.createTextNode(d.moment)); }
+    entry.swatches.textContent = "";
+    d.swatches.forEach(function (code) { entry.swatches.appendChild(make("i", { style: "background:" + code, title: code })); });
+    entry.more.textContent = "";
+    var extra = [["Type", d.typography], ["Layout", d.composition], ["Picked", d.origin]].filter(function (x) { return x[1]; });
+    entry.more.hidden = !extra.length;
+    if (extra.length) {
+      entry.more.appendChild(make("summary", { text: "More about this design" }));
+      extra.forEach(function (x) { entry.more.appendChild(make("p", {}, make("b", { text: x[0] + ": " }), x[1])); });
+    }
+    entry.badge.className = "badge" + (chosen ? " chosen" : !d.ready ? " building" : "");
+    entry.badge.textContent = chosen ? "Your pick" : !d.ready ? "Being built" : "";
+    entry.badge.hidden = !chosen && d.ready;
+    entry.pick.textContent = chosen ? "Picked (tap to undo)" : "Pick this one";
+    entry.pick.setAttribute("aria-pressed", chosen ? "true" : "false");
+    entry.pick.hidden = !d.ready; entry.open.hidden = !d.ready;
+    if (d.ready && !entry.frame) {
+      entry.stage.textContent = "";
+      entry.frame = make("iframe", { src: "/concepts/" + d.slug + "/", title: d.name + " preview", loading: "lazy",
+        sandbox: "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" });
+      entry.stage.appendChild(entry.frame);
+    } else if (!d.ready && !entry.stage.firstChild) {
+      entry.stage.appendChild(make("div", { class: "waiting", text: "This design is being built. It appears here when its page exists." }));
+    }
+    if (document.activeElement !== entry.note) entry.note.value = model.ledger.remarks[d.slug] || "";
+    entry.tweaks.textContent = "";
+    var mine = model.ledger.tweaks.filter(function (c) { return c.design === d.slug; });
+    mine.sort(function (a, b) { return (a.state === "closed") - (b.state === "closed") || a.number - b.number; });
+    mine.forEach(function (c) {
+      var closed = c.state === "closed";
+      entry.tweaks.appendChild(make("li", { class: closed ? "closed" : "" },
+        make("span", { class: "text" }, c.text, c.author ? make("small", { text: "from " + c.author }) : null),
+        make("button", { type: "button", class: "btn small", text: closed ? "Reopen" : "Done",
+          onclick: function () { send("/api/tweak/" + c.number, { state: closed ? "open" : "closed" }); } })));
+    });
+  }
+
+  // ---- the whole page
+  function paint() {
+    var info = model.project;
+    $("project-name").textContent = info.name;
+    document.title = "Review hub: " + info.name;
+    $("problem").hidden = !model.problem; $("problem").textContent = model.problem;
+    var designs = model.designs, seen = {};
+    if (!ui.active || !designs.some(function (d) { return d.slug === ui.active && d.ready; })) {
+      var first = designs.filter(function (d) { return d.ready; })[0];
+      ui.active = first ? first.slug : "";
+    }
+    designs.forEach(function (d, index) {
+      seen[d.slug] = true;
+      if (!cards[d.slug]) { cards[d.slug] = buildCard(d); $("board").appendChild(cards[d.slug].root); }
+      paintCard(cards[d.slug], d, index);
+    });
+    Object.keys(cards).forEach(function (slug) {
+      if (!seen[slug]) { cards[slug].root.remove(); delete cards[slug]; }
+    });
+    paintTabs(); paintCurrent(); paintWishes();
+    document.body.dataset.mode = ui.mode; document.body.dataset.device = ui.device;
+    document.querySelectorAll("[data-mode-button]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.modeButton === ui.mode)); });
+    document.querySelectorAll("[data-device-button]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.deviceButton === ui.device)); });
+    requestAnimationFrame(fitAll);
+    schedulePolling();
+  }
+  function paintTabs() {
+    var tabs = $("tabs"); tabs.textContent = "";
+    model.designs.filter(function (d) { return d.ready; }).forEach(function (d) {
+      var b = make("button", { type: "button", class: "btn small" + (d.slug === ui.active ? " solid" : ""), text: d.name,
+        onclick: function () { ui.active = d.slug; setHash(); paint(); } });
+      tabs.appendChild(b);
+    });
+  }
+  function paintCurrent() {
+    var box = $("current"), cur = model.current, shown = ["desktop", "phone"].filter(function (n) { return cur.images[n]; });
+    box.textContent = "";
+    var site = model.project.website;
+    $("current-hint").textContent = site ? "What the client has today: " + site : "";
+    if (!shown.length) {
+      box.appendChild(make("div", { class: "shot missing" }, make("p", { text: "No screenshots of the current site yet." }),
+        make("p", {}, "Run ", make("code", { text: "review_hub.py snap-site --project ." }), " to add them."),
+        site ? make("p", {}, make("a", { href: site, target: "_blank", rel: "noopener", text: "Open the current site" })) : null));
+      return;
+    }
+    shown.forEach(function (name) {
+      var caption = (name === "desktop" ? "Desktop" : "Phone") + ", top of the page" + (cur.at ? ", captured " + cur.at.slice(0, 10) : "");
+      var fig = make("figure", { class: "shot", style: "margin:0;" + (name === "phone" ? "max-width:320px" : "") },
+        make("div", { class: "shot-scroll" }, make("img", { src: cur.images[name], alt: "The current site on " + name })),
+        make("figcaption", { text: caption }));
+      box.appendChild(fig);
+    });
+  }
+  function paintWishes() {
+    var select = $("wish-basis"), picked = select.value;
+    select.textContent = "";
+    select.appendChild(make("option", { value: "", text: "Nothing, a fresh idea" }));
+    model.designs.forEach(function (d) { select.appendChild(make("option", { value: d.slug, text: d.name })); });
+    select.value = picked;
+    var list = $("wishes"); list.textContent = "";
+    var names = {}; model.designs.forEach(function (d) { names[d.slug] = d.name; });
+    model.ledger.wishes.forEach(function (w) {
+      var detail = [w.basis ? "starting from " + (names[w.basis] || w.basis) : "", w.author ? "from " + w.author : ""].filter(Boolean).join(", ");
+      var status = w.state === "built" ? make("a", { class: "tag", href: "#present/" + w.design, text: "Built: " + (names[w.design] || w.design),
+          onclick: function (ev) { ev.preventDefault(); ui.active = w.design; setMode("present"); } })
+        : make("span", { class: "tag" + (w.state === "dropped" ? " dropped" : ""), text: w.state === "dropped" ? "Dropped" : "Waiting" });
+      var action = w.state === "built" ? null : make("button", { type: "button", class: "btn small", text: w.state === "dropped" ? "Reopen" : "Drop",
+        onclick: function () { send("/api/wish/" + w.number, { state: w.state === "dropped" ? "open" : "dropped" }); } });
+      list.appendChild(make("li", { class: w.state === "dropped" ? "closed" : "" },
+        make("span", { class: "text" }, w.text, detail ? make("small", { text: detail }) : null), status, action));
+    });
+  }
+
+  // ---- modes, hash and keys
+  function setHash() { try { history.replaceState(null, "", ui.mode === "present" ? "#present/" + ui.active : location.pathname); } catch (e) {} }
+  function setMode(mode) { ui.mode = mode; setHash(); if (model) paint(); window.scrollTo(0, 0); }
+  function setDevice(device) { ui.device = device; keep("device", device); if (model) paint(); }
+  function step(delta) {
+    var ready = model.designs.filter(function (d) { return d.ready; });
+    var at = ready.map(function (d) { return d.slug; }).indexOf(ui.active);
+    if (!ready.length) return;
+    ui.active = ready[(at + delta + ready.length) % ready.length].slug; setHash(); paint();
+  }
+  document.querySelectorAll("[data-mode-button]").forEach(function (b) { b.addEventListener("click", function () { setMode(b.dataset.modeButton); }); });
+  document.querySelectorAll("[data-device-button]").forEach(function (b) { b.addEventListener("click", function () { setDevice(b.dataset.deviceButton); }); });
+  document.addEventListener("keydown", function (ev) {
+    if (ui.mode !== "present" || !model || ev.target.matches("input, textarea, select")) return;
+    if (ev.key === "ArrowRight") step(1);
+    else if (ev.key === "ArrowLeft") step(-1);
+    else if (ev.key === "Escape") setMode("review");
+  });
+  $("author").value = keep("author") || "";
+  $("author").addEventListener("change", function () { keep("author", $("author").value.trim()); });
+  $("refresh").addEventListener("click", function () {
+    Object.keys(cards).forEach(function (slug) { var f = cards[slug].frame; if (f) f.src = f.src; });
+    load();
+  });
+  $("wish-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var text = $("wish-text").value.trim();
+    if (!text) { say("Describe the design first.", true); return; }
+    send("/api/wish", { text: text, basis: $("wish-basis").value, author: who() }).then(function () {
+      $("wish-text").value = ""; say("Asked. It will be planned and built next."); }, function () {});
+  });
+
+  // ---- keep fresh: poll while something is still being built, and when the tab comes back
+  var pollTimer;
+  function schedulePolling() {
+    clearTimeout(pollTimer);
+    if (model.designs.some(function (d) { return !d.ready; })) pollTimer = setTimeout(load, 4000);
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
+  window.addEventListener("resize", fitAll);
+
+  var saved = keep("device");
+  if (saved === "phone" || saved === "desktop") ui.device = saved;
+  var m = /^#present(?:\/([a-z0-9-]+))?$/.exec(location.hash);
+  if (m) { ui.mode = "present"; ui.active = m[1] || ""; }
+  load();
+})();
+</script>
+</body>
+</html>

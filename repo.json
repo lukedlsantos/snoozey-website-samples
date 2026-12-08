@@ -1,0 +1,12 @@
+{
+  "name": "snoozey-website-samples",
+  "description": "Claude Code skill that proposes five page styles, builds the ones you pick and shows them in a local review hub.",
+  "topics": [
+    "claude-code",
+    "agent-skills",
+    "web-design",
+    "design-concepts",
+    "prototyping",
+    "review-tool"
+  ]
+}
